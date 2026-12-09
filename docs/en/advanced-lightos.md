@@ -13,6 +13,10 @@ Use LightOS when your requirement matches any of these cases:
 
 Do not use LightOS as the default distribution format for normal apps. For delivering standalone apps to users, build an LPK first.
 
+## IPv6 Egress With Default NAT {#nat-ipv6}
+
+Starting in `v1.6.4`, instances using the default NAT configuration can reach IPv6 services accessible to the host. The Lazycat Microserver needs outbound IPv6 connectivity and must be able to forward IPv6 traffic.
+
 ## How To Use LightOS {#how-to-use-lightos}
 
 Normal users do not need to configure system components manually. Open the microserver app store, search for and install the LightOS entry app, then create and manage instances from the LightOS page.

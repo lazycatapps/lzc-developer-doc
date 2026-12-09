@@ -106,17 +106,21 @@
 | `media.read` | 读取媒体 | 允许应用读取系统媒体目录中的内容 |
 | `media.write` | 写入媒体 | 允许应用修改或写入系统媒体目录中的内容 |
 
-### 5.3 设备与挂载
+### 5.3 设备与挂载 {#input-device-permissions}
 
 | 权限 id | 名称 | 描述 |
 | ---- | ---- | ---- |
 | `device.dri.render` | 访问 DRI Render | 允许应用访问 DRI render 设备 |
 | `device.dri.master` | 访问 DRI Master | 允许应用访问 DRI master 设备 |
 | `device.usb` | 访问 USB 设备 | 允许应用访问连接到微服的 USB 设备 |
+| `device.uinput` | 创建虚拟输入设备 | 允许应用创建虚拟输入设备。自 `v1.6.4` 起支持 |
+| `device.input` | 访问宿主输入设备 | 允许应用访问宿主输入设备。自 `v1.6.4` 起支持 |
 | `device.kvm` | 访问 KVM 设备 | 允许应用访问 KVM 相关设备 |
 | `device.block` | 访问块设备 | 允许应用访问块设备相关能力 |
 | `fuse.mount` | 挂载 FUSE 文件系统 | 允许应用挂载 FUSE 文件系统。声明后会在应用服务中注入 `/lzcinit/fusermount3`，并将 `/lzcinit` 加入 `PATH`，使 rclone、sshfs 等标准 FUSE 客户端无需额外配置即可使用。要求 `LZCOS v1.6.1+` |
 | `vt.display` | 使用 VT 显示 | 允许 lzcapp 使用物理显示器 VT 能力。使用时还需要设置 `application.vt: true`，详见 [物理显示器应用](../advanced-vt.md) |
+
+按需独立声明 `device.uinput` 和 `device.input`。如需访问 udev 设备数据库或接收 udev 事件，另行声明 `device.udev`。
 
 ### 5.4 跨应用数据
 

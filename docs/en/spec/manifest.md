@@ -63,6 +63,7 @@ Note: since LPK v2, static package metadata is stored in [package.yml](../../spe
 | `oidc_redirect_path` | `string` | Valid OIDC redirect path, full domain will be automatically composed based on subdomain |
 | `user` | `string` | User for running the `app` container. Syntax is compatible with Docker Compose `user`, and supports UID, UID:GID, username, or username:group |
 | `run_as` | `string \| int` | Numeric UID/GID used by the `app` container, and enables owner mapping for persistent `/lzcapp` directories. See 4.5 |
+| `disable_system_ca_injection` | `bool` | Defaults to `false`. Set to `true` to keep the certificate directory from the `app` container image. See [System Certificate Directory](#system-ca-injection) |
 
 Note: `routes` trims the path prefix by default when forwarding. If you need to keep the prefix, use `upstreams` and set `disable_trim_location: true` (lzcos v1.3.9+).
 
@@ -137,6 +138,10 @@ services:
     run_as: "2000:2000"
 ```
 
+### 4.6 System Certificate Directory {#system-ca-injection}
+
+Starting in `v1.6.4`, the system mounts its `/etc/ssl/certs` directory read-only at the same path when it creates or recreates a container. `application.disable_system_ca_injection` applies to the `app` container. `services.<name>.disable_system_ca_injection` applies to the specified service container. Set the field to `true` on any container that needs the certificate directory from its image.
+
 ## 5. `HealthCheckConfig` Configuration
 ### 5.1 AppHealthCheckExt
 | Field Name | Type | Description |
@@ -166,7 +171,7 @@ services:
 | ---- | ---- | ---- |
 | `enable_document_access` | `bool` | If true, mounts user documents to `/lzcapp/documents` |
 | `enable_media_access` | `bool` | If true, mounts media directory to /lzcapp/media |
-| `enable_clientfs_access` | `bool` | If true, mounts clientfs directory to /lzcapp/clientfs |
+| `enable_clientfs_access` | `bool` | If `true`, exposes authorized client device directories under `/lzcapp/clientfs` |
 | `disable_grpc_web_on_root` | `bool` | If true, no longer hijacks application's grpc-web traffic. Needs to work with new version lzc-sdk so system's own grpc-web traffic can be forwarded normally|
 | `default_prefix_domain` | string | Will adjust the [final domain](../advanced-secondary-domains) opened after clicking the application in the launcher, can write any string without `.` |
 | `enable_bind_mime_globs` | `bool` | If true, bind system mime globs into `/usr/share/mime/globs2` inside the container |
@@ -188,6 +193,7 @@ services:
 | `healthcheck` | `*HealthCheckConfig` | Health check strategy for the container, old version `health_check` has been deprecated |
 | `user` | `*string` | UID or username for container operation, optional |
 | `run_as` | `string \| int` | Numeric UID/GID used by the container, and enables owner mapping for persistent `/lzcapp` directories. See 4.5 |
+| `disable_system_ca_injection` | `bool` | Defaults to `false`. Set to `true` to keep the certificate directory from this service's container image. See [System Certificate Directory](#system-ca-injection) |
 | `cpu_shares` | `int64` | CPU shares |
 | `cpus` | `float32` | Number of CPU cores |
 | `mem_limit`| `string\|int` | Container's memory limit |

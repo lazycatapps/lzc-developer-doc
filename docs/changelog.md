@@ -2,6 +2,31 @@
 
 本文汇总当前与开发者相关的系统版本变更，按版本倒序排列。
 
+## v1.6.4（未发布） {#v1-6-4}
+
+### 功能调整
+
+- 启动器应用图标支持按部署实例或用户显示[角标](./advanced-dynamic-icon.md#launcher-badges)。应用可在动态图标目录写入 `badge.json` 或 `<uid>.badge.json`，用 `type: preset` 显示圆点或数量，用 `type: image` 显示自定义 PNG。
+- LPK 新增[输入设备权限](./spec/package.md#input-device-permissions) `device.uinput` 和 `device.input` 权限，分别允许应用创建虚拟输入设备和访问宿主输入设备。两项权限独立声明。需要访问 udev 设备数据库或接收 udev 事件时，另行声明 `device.udev`。
+- 应用和服务容器在创建或重建时默认只读挂载[系统证书目录](./spec/manifest.md#system-ca-injection) `/etc/ssl/certs`。需要保留镜像证书时，在 manifest 对应的 `application` 或 `services.<name>` 下设置 `disable_system_ca_injection: true`。该设置仅对相应容器生效。
+- 使用[默认 NAT 配置](./advanced-lightos.md#nat-ipv6)的 LightOS 实例可访问宿主可达的 IPv6 服务，前提是微服具备 IPv6 出网与转发能力。
+- 管理员可为应用设置全局别名，所有部署实例共享。设置别名无需修改 LPK 清单或重启应用，清空后恢复包内名称。
+
+### 缺陷修复
+
+- 客户端重新登录后，启用了 [`enable_clientfs_access`](./spec/manifest.md#ext_config) 的应用可继续访问 `/lzcapp/clientfs` 下已授权的设备目录。修复旧会话退出时误清理新会话挂载的问题。
+- 修复清单渲染中的实例入口解析。LPK 使用 `stable_secret` 生成入口值时，启动器按所选部署实例渲染，首次启动前展示的入口与该实例实际使用的值一致。
+- 修复 [L4 转发](./advanced-l4forward.md#runtime-state)在应用卸载、移除 ingress 或更改域名后仍将新连接送往旧服务的问题。未被当前 L4 声明接管的 TCP 80 和 443 请求恢复由普通 HTTP/HTTPS 入口处理。
+- 修复 Compose 退出后应用仍显示启动中、卸载一直等待的问题。应用的纯文本启动进度仍保存在原启动日志路径。
+- 修复 LPK 服务退出期间，并发启动或恢复由该应用创建的 NAT 模式 LightOS 实例时偶发失败的问题。
+- 修复 UDP ingress 连续请求时偶发丢失后续报文的问题。受影响的应用只需升级系统即可获得修复。
+
+### 兼容性调整
+
+- 在 `v1.6.3` 之后的开发版中试用了应用角标的应用，需为原先未声明类型的 `badge.json` 或 `<uid>.badge.json` 对象补上 `type: preset`。本版仅显示声明了受支持类型的角标，`null` 仍表示显式隐藏。
+- 系统在安装和替换时执行 LPK 的 `admin_only` 限制。依赖旧版部分安装入口安装或替换管理员专用应用的流程，需改由管理员执行。
+- 启用[物理显示器 VT](./advanced-vt.md#query-active-state)的 LPK 和 LightOS 实例只能对自身 VT 使用受支持的终端操作。`VT_GETSTATE` 返回容器内兼容编号，系统会拒绝 `VT_WAITEVENT`、跨 VT 操作和全局控制操作。依赖这些操作的程序需改用自身 VT 的生命周期操作。
+
 ## v1.6.3（未发布） {#v1-6-3}
 
 ### 功能调整

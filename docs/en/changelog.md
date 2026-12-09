@@ -2,6 +2,31 @@
 
 This page aggregates developer-related system changes and lists versions in reverse chronological order.
 
+## v1.6.4 (Unreleased) {#v1-6-4}
+
+### Feature Changes
+
+- Launcher app icons support [badges](./advanced-dynamic-icon.md#launcher-badges) per deployment instance or per user. Apps can write `badge.json` or `<uid>.badge.json` in the dynamic icon directory. Use `type: preset` for a dot or count and `type: image` for a custom PNG.
+- LPKs can declare [`device.uinput`](../spec/package.md#input-device-permissions) to create virtual input devices and `device.input` to access host input devices. Declare the two permissions independently. Declare `device.udev` separately if the app needs the udev device database or udev events.
+- When app and service containers are created or recreated, they mount the [system certificate directory](./spec/manifest.md#system-ca-injection) `/etc/ssl/certs` read-only by default. To keep a container's image certificates, set `disable_system_ca_injection: true` under the corresponding `application` or `services.<name>` entry in the manifest. The setting applies only to that container.
+- LightOS instances using the [default NAT configuration](./advanced-lightos.md#nat-ipv6) can reach IPv6 services accessible to the host when the Lazycat Microserver has outbound IPv6 connectivity and can forward IPv6 traffic.
+- Administrators can set a global app alias shared by all deployment instances. Setting an alias requires neither an LPK manifest change nor an app restart. Clearing the alias restores the name from the package.
+
+### Bug Fixes
+
+- After the client signs in again, apps with [`enable_clientfs_access`](./spec/manifest.md#ext_config) can continue to access authorized device directories under `/lzcapp/clientfs`. Fixed an issue where closing the old session removed mounts belonging to the new session.
+- Fixed instance entry resolution during manifest rendering. When an LPK uses `stable_secret` to generate an entry value, the launcher renders the value for the selected deployment instance. The entry shown before the first launch matches the value the instance uses.
+- Fixed an [L4 forwarding](./advanced-l4forward.md#runtime-state) issue that sent new connections to the old service after an app was uninstalled, its ingress entry was removed, or its domain name changed. Traffic on TCP ports 80 and 443 goes to the regular HTTP/HTTPS ingress when no current L4 rule claims it.
+- Fixed an issue where an app still appeared to be starting and uninstall waited indefinitely after Compose had exited. Plain-text startup progress remains available at the existing startup log path.
+- Fixed intermittent failures when starting or resuming NAT-mode LightOS instances created by an app while the app's LPK service was shutting down.
+- Fixed intermittent loss of subsequent datagrams when UDP ingress received repeated requests. Upgrading the system is sufficient for affected apps.
+
+### Compatibility Changes
+
+- Apps that tried badges in development builds after `v1.6.3` must add `type: preset` to any previously untyped object in `badge.json` or `<uid>.badge.json`. This release displays only badges with a supported type. A value of `null` still explicitly hides the badge.
+- The system enforces the LPK `admin_only` restriction during installation and replacement. Workflows that relied on older installation entry points to install or replace administrator-only apps must now run as an administrator.
+- LPKs and LightOS instances with [physical display VT](./advanced-vt.md#query-active-state) enabled can perform supported terminal operations only on their own VT. `VT_GETSTATE` returns a container-compatible VT number. The system rejects `VT_WAITEVENT`, cross-VT operations, and global control operations. Programs that depend on those operations must use lifecycle operations for their own VT.
+
 ## v1.6.3 (Unreleased) {#v1-6-3}
 
 ### Feature Changes

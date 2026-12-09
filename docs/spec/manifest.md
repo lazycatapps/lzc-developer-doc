@@ -63,6 +63,7 @@
 | `oidc_redirect_path` | `string` | 合法的 OIDC redirect path，完整域名会自动根据 subdomain 进行拼接 |
 | `user` | `string` | `app` 容器运行用户，语法与 Docker Compose `user` 一致，可使用 UID、UID:GID、用户名或用户名:组名 |
 | `run_as` | `string \| int` | `app` 容器运行的数字 UID/GID，同时启用 `/lzcapp` 持久目录的 owner 映射。格式见 4.5 |
+| `disable_system_ca_injection` | `bool` | 默认 `false`。设为 `true` 时保留 `app` 容器镜像的证书目录。见 [系统证书目录](#system-ca-injection) |
 
 提示：`routes` 在转发时默认会去掉路径前缀。如需保留前缀，请使用 `upstreams` 并设置 `disable_trim_location: true`（lzcos v1.3.9+）。
 
@@ -137,6 +138,10 @@ services:
     run_as: "2000:2000"
 ```
 
+### 4.6 系统证书目录 {#system-ca-injection}
+
+自 `v1.6.4` 起，系统在创建或重建容器时默认将系统证书目录 `/etc/ssl/certs` 只读挂载到容器内的同一路径。`application.disable_system_ca_injection` 作用于 `app` 容器，`services.<name>.disable_system_ca_injection` 作用于指定服务容器。需要使用镜像自带证书目录时，在对应容器的配置中设为 `true`。
+
 ## 五、 `HealthCheckConfig` 配置
 ### 5.1 AppHealthCheckExt
 | 字段名 | 类型 | 描述 |
@@ -166,7 +171,7 @@ services:
 | ---- | ---- | ---- |
 | `enable_document_access` | `bool` | 如果为true则启用旧的用户文稿兼容路径`/lzcapp/run/mnt/home`（`v1.7.0` 起需管理员明确授权后才能访问） |
 | `enable_media_access` | `bool` | 如果为true则将media目录挂载到/lzcapp/media |
-| `enable_clientfs_access` | `bool` | 如果为true则将clientfs目录挂载到/lzcapp/clientfs |
+| `enable_clientfs_access` | `bool` | 为 `true` 时，在 `/lzcapp/clientfs` 下提供已授权的客户端设备目录 |
 | `disable_grpc_web_on_root` | `bool` | 如果为true则不再劫持应用的grpc-web流量。需要配合新版本lzc-sdk以便系统本身的grpc-web流量可以正常转发|
 | `default_prefix_domain` | string | 会调整启动器中点击应用后打开的[最终域名](../advanced-secondary-domains)，可以写任何不含`.`的字符串 |
 | `enable_bind_mime_globs` | `bool` | 如果为true则绑定系统的 mime globs 到容器内的 `/usr/share/mime/globs2` |
@@ -188,6 +193,7 @@ services:
 | `healthcheck` | `*HealthCheckConfig` | 容器的健康检测策略, 老版本`health_check`已被废弃 |
 | `user` | `*string` | 容器运行的 UID 或 username， 可选 |
 | `run_as` | `string \| int` | 容器运行的数字 UID/GID，同时启用 `/lzcapp` 持久目录的 owner 映射。格式见 4.5 |
+| `disable_system_ca_injection` | `bool` | 默认 `false`。设为 `true` 时保留当前服务容器镜像的证书目录。见 [系统证书目录](#system-ca-injection) |
 | `cpu_shares` | `int64` | CPU 份额 |
 | `cpus` | `float32` | CPU 核心数 |
 | `mem_limit`| `string\|int` | 容器的内存上限 |

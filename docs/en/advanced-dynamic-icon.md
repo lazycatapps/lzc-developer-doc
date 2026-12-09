@@ -35,6 +35,47 @@ If multiple icon sources are available for the same user, the launcher uses the 
 
 When the active dynamic icon file is deleted, the launcher falls back to the next available icon. If no dynamic icon exists, it displays the static icon from the LPK.
 
+## Publishing Launcher Badges {#launcher-badges}
+
+Starting in `lzcos v1.6.4`, you can publish badges in the same directory as dynamic icons.
+
+| Configuration file | Scope |
+| --- | --- |
+| `/lzcapp/run/launcher-icon/badge.json` | Current deployment instance |
+| `/lzcapp/run/launcher-icon/<uid>.badge.json` | Specified user. For UID `10001`, use `10001.badge.json` |
+
+Write one complete JSON value from the app container. The file can be up to 1024 bytes. Save any of the following examples as `badge.json` or `<uid>.badge.json`.
+
+**Show a dot**
+
+```json
+{"type":"preset"}
+```
+
+**Show a count**
+
+```json
+{"type":"preset","count":5,"tone":"warning"}
+```
+
+The optional `count` field accepts integers from 0 through 2147483647. Omit it or set it to `0` to show a dot. Counts above `99` display as `99+`. The optional `tone` field accepts `default`, `error`, `warning`, and `info`.
+
+**Show a custom PNG**
+
+```json
+{"type":"image","icon":"unread-badge.png"}
+```
+
+Write the PNG into the same directory before publishing the JSON. Set `icon` to a filename ending in `-badge.png`. The image can be up to 256 pixels wide and high and up to 256 KiB. Republish the JSON after replacing the image, even when its filename stays the same.
+
+**Hide the badge**
+
+```json
+null
+```
+
+User-specific settings take precedence over deployment settings. Set the user-specific file to `null` to hide the badge for that user. Deleting the user-specific file restores the deployment badge if configured. An invalid configuration is treated as unset at that level. To publish an update, write a temporary file in the same directory, then rename it over the destination file. Sign in to the launcher as the intended user and check the icon for the relevant deployment instance.
+
 ## Updating the Icon
 
 Write the new PNG content to the corresponding file. It is recommended to write to a temporary file first and then rename it over the target file, preventing the launcher from reading partially written content:
