@@ -230,7 +230,7 @@ Starting in `v1.6.4`, the system mounts its `/etc/ssl/certs` directory read-only
 | `disable_trim_location` | `bool` | When forwarding to `backend`, do not automatically remove the `location` prefix (lzcos v1.3.9+)|
 | `domain_prefix` | `string` | Domain prefix matched by entry |
 | `backend` | `string` | Upstream address, needs to be a valid url, supports three protocols: http, https, file |
-| `use_backend_host` | `bool` | If true, when accessing upstream, the http host header uses the host in backend, not the host when the browser requests |
+| `use_backend_host` | `bool` | Defaults to `false` for explicit `application.upstreams` entries, preserving the incoming `Host` during routing. Set to `true` to use the `backend` URL's host. See [Host rewrite order](../advanced-route.md#host-rewrite-order) for legacy routes and request injection. |
 | `backend_launch_command` | `string` | Automatically start the program in this field |
 | `trim_url_suffix` | `string` | Automatically delete specified characters that the url may carry when requesting backend |
 | `disable_backend_ssl_verify` | `bool` | Do not perform ssl security verification when requesting backend |

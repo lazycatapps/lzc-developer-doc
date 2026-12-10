@@ -53,10 +53,40 @@ Notes
 2. But the following special cases still need to use `xxx.lzcapp` domain name form
    1. Before lzcos-1.3.x, because application isolation was not performed, all applications saw `service_name` as interconnected. When different applications have the same service_name, they may be incorrectly resolved to other container IPs.
       Therefore, when `service_name` is `app`, `db` and other cases that are likely to conflict, you still need to use `xxx.lzcapp` form before application network isolation.
-   2. If the upstream service will detect `http request host` and the like, you need to use `xxx.lzcapp` form, otherwise when the upstream service parses the http request,
-      `http header host` will be `service_name` instead of `aaaa.xxx.heiyu.space`.
-      This limitation is because the upstream service may also be a public network service. In this case, the host must be passed to the upstream unchanged, otherwise cross-origin and other problems are likely to occur.
-      If you have related needs, it is recommended to use `upstreams.[].use_backend_host=true` to explicitly specify this behavior.
+
+### Host rewrite order for routes and request injection {#host-rewrite-order}
+
+1. Routing processes `Host` first. A legacy HTTP(S) `application.routes` entry rewrites `Host` to the backend URL's host when the backend hostname does not end in `.lzcapp`. This includes short service names such as `backend`. A hostname ending in `.lzcapp` preserves the incoming `Host`. For explicit `application.upstreams` entries, `use_backend_host` defaults to `false` and preserves the incoming `Host`. Setting it to `true` uses the backend URL's host.
+2. Request injection runs next. In [`ctx.proxy.to`](./advanced-injects.md#ctx-proxy), `use_target_host` defaults to `false`. Omitting it or setting it to `false` preserves the `Host` in effect when the call runs, including any rewrite from routing. Setting it to `true` uses the injection target URL's host.
+
+For example, the incoming request has `Host` set to `demo.example.com`, and both the legacy route and the request injection point to `https://backend.example.com/`.
+
+```yml
+application:
+  routes:
+    - /=https://backend.example.com/
+  injects:
+    - id: proxy-to-backend
+      on: request
+      when:
+        - /api/*
+      do: |
+        ctx.proxy.to("https://backend.example.com/", { use_target_host: false });
+```
+
+For a request to `/api/status`, routing first rewrites `Host` to `backend.example.com`, and the injection preserves that value. Omitting `use_target_host` gives the same result.
+
+If the backend needs to receive the incoming `Host`, replace `application.routes` in the example with the `application.upstreams` configuration below and keep the same injection rule.
+
+```yml
+application:
+  upstreams:
+    - location: /
+      backend: https://backend.example.com/
+      use_backend_host: false
+```
+
+Both routing and request injection now preserve `Host`, so the backend receives `demo.example.com`. To compare the two configurations, log the `Host` received by the backend and request `/api/status` with each configuration.
 
 ## File Upstream
 
@@ -107,7 +137,7 @@ and all paths starting with `/files/` are also forwarded to `http://127.0.0.1:30
 
 
 ## UpstreamConfig
-In addition (v1.3.8+), you can use the [applications.upstreams](./spec/manifest.md) field to configure more detailed routing rules,
+In addition (v1.3.8+), you can use the [application.upstreams](./spec/manifest.md) field to configure more detailed routing rules,
 
 For example,
 ```
@@ -120,7 +150,7 @@ upstreams:
   # Explicitly specify some subtle behaviors
   - location: /search
     backend: https://baidu.com/
-    use_backend_host: true  # If not set, external servers will generally reject service because the host field is incorrect
+    use_backend_host: true # Send baidu.com as the Host header
     disable_auto_health_checking: true # Don't do health checking for this route
     remove_this_request_headers: # Remove origin, referer and other headers to avoid cross-origin and other problems
       - origin

@@ -413,7 +413,7 @@ console.log(ctx.dump.request());
 - `headers` 的字段值可以是单值或数组；数组会添加多个同名 header。
 - `headers` 中值为 `null` 的字段不会写入响应头。
 
-### `ctx.proxy`（request/response）
+### `ctx.proxy`（request/response） {#ctx-proxy}
 
 用于按请求级别改写反代目标。
 
@@ -423,7 +423,7 @@ console.log(ctx.dump.request());
 
 | 字段 | 类型 | 默认值 | 说明 |
 | ---- | ---- | ---- | ---- |
-| `use_target_host` | `bool` | `false` | 是否把 `Host` 改为目标 host |
+| `use_target_host` | `bool` | `false` | `true` 使用目标 URL 的 host。`false` 或省略时保留调用时已有的 `Host`。 |
 | `timeout_ms` | `int` | `5000` | 本次代理超时，单位为毫秒 |
 | `path` | `string` | 空 | 可选重写 path |
 | `query` | `string` | 空 | 可选重写 query（不带 `?`） |
@@ -433,6 +433,7 @@ console.log(ctx.dump.request());
 补充：
 
 - `url` 必须包含 scheme 和 host。
+- 请求注入执行前，旧式 HTTP(S) `application.routes` 指向非 `.lzcapp` 后端时已经将 `Host` 改为后端 URL 的 host。省略 `use_target_host` 或设为 `false` 会保留这个值。保留入口 `Host` 的配置见[路由与请求注入的 Host 改写顺序](./advanced-route.md#host-rewrite-order)。
 - 未设置 `path` 时，优先使用 `url` 中的 path；若 `url` 未提供 path，则沿用原请求 path。
 - 未设置 `query` 时，优先使用 `url` 中的 query；若 `url` 未提供 query，则沿用原请求 query。
 

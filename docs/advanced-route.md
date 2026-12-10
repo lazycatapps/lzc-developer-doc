@@ -53,10 +53,40 @@ services:
 2. 但以下特殊情况依旧需要使用`xxx.lzcapp`域名形式
    1. 在lzcos-1.3.x之前因为没有进行应用隔离，所有应用看到的`service_name`都是互通的。当不同应用有相同service_name时，可能被错误解析到其他容器IP。
       因此`service_name`是`app`、`db`这类大概率会冲突的情况下在应用网络隔离前依旧需要使用`xxx.lzcapp`形式。
-   2. 如果上游服务会检测`http request host`之类的，则需要使用`xxx.lzcapp`形式，否则上游服务解析http request时，
-      `http header host`会是`service_name`而非`aaaa.xxx.heiyu.space`。
-      此限制是因为上游服务也可能是一个公网服务，此时host必须原封不动传递给上游否则大概率会出现跨域之类的问题。
-      如果有相关需求，建议使用`upstreams.[].use_backend_host=true`明确指定此行为。
+
+### 路由与请求注入的 Host 改写顺序 {#host-rewrite-order}
+
+1. 路由阶段先处理 `Host`。旧式 HTTP(S) `application.routes` 指向非 `.lzcapp` 后端时（包括 `backend` 这样的短服务名），会把 `Host` 改成后端 URL 的 host。指向以 `.lzcapp` 结尾的主机名时，保留入口 `Host`。显式 `application.upstreams` 的 `use_backend_host` 默认为 `false`，保留入口 `Host`，设为 `true` 时改成后端 URL 的 host。
+2. 请求注入随后执行。调用 [`ctx.proxy.to`](./advanced-injects.md#ctx-proxy) 时，`use_target_host` 默认为 `false`。省略或设为 `false` 都会保留调用时已有的 `Host`，包括路由阶段已改写的值。设为 `true` 时，改用注入目标 URL 的 host。
+
+例如，入口请求的 `Host` 为 `demo.example.com`，旧式路由与请求注入都指向 `https://backend.example.com/`。
+
+```yml
+application:
+  routes:
+    - /=https://backend.example.com/
+  injects:
+    - id: proxy-to-backend
+      on: request
+      when:
+        - /api/*
+      do: |
+        ctx.proxy.to("https://backend.example.com/", { use_target_host: false });
+```
+
+请求 `/api/status` 时，路由先将 `Host` 改为 `backend.example.com`，随后注入保留该值。省略 `use_target_host` 的结果相同。
+
+如果后端需要收到入口 `Host`，将上例的 `application.routes` 替换为下面的 `application.upstreams`，保留同一条注入规则。
+
+```yml
+application:
+  upstreams:
+    - location: /
+      backend: https://backend.example.com/
+      use_backend_host: false
+```
+
+这时路由和请求注入都保留 `Host`，后端收到 `demo.example.com`。可在后端记录收到的 `Host`，对比两种配置下请求 `/api/status` 的结果。
 
 ## file上游
 
@@ -107,7 +137,7 @@ application:
 
 
 ## UpstreamConfig
-除此外还(v1.3.8+)可以使用[applications.upstreams](./spec/manifest.md)字段配置更细致的路由规则，
+除此外还(v1.3.8+)可以使用[application.upstreams](./spec/manifest.md)字段配置更细致的路由规则，
 
 比如,
 ```
@@ -120,7 +150,7 @@ upstreams:
   # 明确指定一些细微行为
   - location: /search
     backend: https://baidu.com/
-    use_backend_host: true  #如果不设置则一般外网服务器会因为host字段不对拒绝服务
+    use_backend_host: true # 让后端收到 baidu.com 作为 Host
     disable_auto_health_checking: true #不要针对这条路由做健康检测
     remove_this_request_headers: #删除origin,referer等header避免跨域之类的问题
       - origin

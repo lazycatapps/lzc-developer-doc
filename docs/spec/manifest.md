@@ -230,7 +230,7 @@ services:
 | `disable_trim_location` | `bool` | 转发到`backend`时，不要自动去掉`location`前缀 (lzcos v1.3.9+)|
 | `domain_prefix` | `string` | 入口匹配的域名前缀 |
 | `backend` | `string` | 上游的地址，需要是一个合法的url，支持http,https,file三个协议 |
-| `use_backend_host` | `bool` | 如果为true,则访问上游时http host header使用backend中的host，而非浏览器请求时的host |
+| `use_backend_host` | `bool` | 显式 `application.upstreams` 条目默认为 `false`，路由阶段保留入口 `Host`。设为 `true` 时使用 `backend` URL 的 host。旧式路由与请求注入的行为见 [Host 改写顺序](../advanced-route.md#host-rewrite-order)。 |
 | `backend_launch_command` | `string` | 自动启动此字段里的程序 |
 | `trim_url_suffix` | `string` | 自动删除请求后端时url可能携带的指定字符 |
 | `disable_backend_ssl_verify` | `bool` | 请求backend时不进行ssl安全验证 |

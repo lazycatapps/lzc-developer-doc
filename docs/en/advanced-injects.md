@@ -414,7 +414,7 @@ Notes:
 - `headers` values can be single values or arrays. Arrays add multiple values for the same header.
 - Header fields with `null` values are not written.
 
-### `ctx.proxy` (`request/response`)
+### `ctx.proxy` (`request/response`) {#ctx-proxy}
 
 Used to rewrite the reverse-proxy target for the current request.
 
@@ -424,7 +424,7 @@ Used to rewrite the reverse-proxy target for the current request.
 
 | Field | Type | Default | Description |
 | ---- | ---- | ---- | ---- |
-| `use_target_host` | `bool` | `false` | Rewrite `Host` to the target host |
+| `use_target_host` | `bool` | `false` | `true` uses the target URL's host. `false` or omission preserves the `Host` in effect at the time of the call. |
 | `timeout_ms` | `int` | `5000` | Per-request proxy timeout in milliseconds |
 | `path` | `string` | empty | Optional path rewrite |
 | `query` | `string` | empty | Optional query rewrite without `?` |
@@ -434,6 +434,7 @@ Used to rewrite the reverse-proxy target for the current request.
 Notes:
 
 - `url` must include a scheme and host.
+- A legacy HTTP(S) `application.routes` entry pointing to a backend outside `.lzcapp` rewrites `Host` to the backend URL's host before request injection runs. Omitting `use_target_host` or setting it to `false` preserves that value. See [Host rewrite order for routes and request injection](./advanced-route.md#host-rewrite-order) for the configuration that preserves the incoming `Host`.
 - If `path` is not set, the target URL path is preferred. If the target URL has no path, the original request path is retained.
 - If `query` is not set, the target URL query is preferred. If the target URL has no query, the original request query is retained.
 
