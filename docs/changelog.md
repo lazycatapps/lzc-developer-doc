@@ -11,6 +11,7 @@
 - 应用和服务容器在创建或重建时默认只读挂载[系统证书目录](./spec/manifest.md#system-ca-injection) `/etc/ssl/certs`。需要保留镜像证书时，在 manifest 对应的 `application` 或 `services.<name>` 下设置 `disable_system_ca_injection: true`。该设置仅对相应容器生效。
 - 使用[默认 NAT 配置](./advanced-lightos.md#nat-ipv6)的 LightOS 实例可访问宿主可达的 IPv6 服务，前提是微服具备 IPv6 出网与转发能力。
 - 管理员可为应用设置全局别名，所有部署实例共享。设置别名无需修改 LPK 清单或重启应用，清空后恢复包内名称。
+- 管理员可通过[持久化配置](./ssh.md#custom-kernel-modules)在 LZCOS 启动时加载系统自带或自备的内核模块，或使用驱动黑名单限制按设备别名自动加载。
 
 ### 缺陷修复
 

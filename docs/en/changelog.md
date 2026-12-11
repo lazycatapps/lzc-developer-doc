@@ -11,6 +11,7 @@ This page aggregates developer-related system changes and lists versions in reve
 - When app and service containers are created or recreated, they mount the [system certificate directory](./spec/manifest.md#system-ca-injection) `/etc/ssl/certs` read-only by default. To keep a container's image certificates, set `disable_system_ca_injection: true` under the corresponding `application` or `services.<name>` entry in the manifest. The setting applies only to that container.
 - LightOS instances using the [default NAT configuration](./advanced-lightos.md#nat-ipv6) can reach IPv6 services accessible to the host when the Lazycat Microserver has outbound IPv6 connectivity and can forward IPv6 traffic.
 - Administrators can set a global app alias shared by all deployment instances. Setting an alias requires neither an LPK manifest change nor an app restart. Clearing the alias restores the name from the package.
+- Administrators can use [persistent configuration](./ssh.md#custom-kernel-modules) to load system-provided or custom kernel modules at LZCOS startup or blacklist drivers from autoloading by device alias.
 
 ### Bug Fixes
 
